@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Life STAGING - Ficha Médica Digital</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #004aad 0%, #0066cc 50%, #4da6ff 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header {
+            text-align: center;
+            margin: 30px 0;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .logo-container {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            margin: 0 auto 20px;
+            display: inline-block;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .logo-container img {
+            max-width: 300px;
+            height: auto;
+            display: block;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 32px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.95);
+            font-size: 16px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+            margin-bottom: 30px;
+            animation: slideUp 0.8s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-title {
+            color: #004aad;
+            font-size: 24px;
+            margin-bottom: 25px;
+            text-align: center;
+            border-bottom: 3px solid #004aad;
+            padding-bottom: 15px;
+        }
+
+        #tokenScreen, #formScreen {
+            display: none;
+        }
+
+        .token-container {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .token-input-group {
+            margin: 30px 0;
+        }
+
+        .token-input-group input {
+            width: 100%;
+            max-width: 400px;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 18px;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .token-input-group input:focus {
+            outline: none;
+            border-color: #004aad;
+            box-shadow: 0 0 0 3px rgba(0, 74, 173, 0.1);
+        }
+
+        .token-btn {
+            width: 100%;
+            max-width: 400px;
+            padding: 18px;
+            background: #004aad;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .token-btn:hover {
+            background: #003380;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 74, 173, 0.4);
+        }
+
+        .token-btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .token-error {
+            color: #ff4444;
+            margin-top: 15px;
+            font-weight: 600;
+            display: none;
+        }
+
+        .token-error.show {
+            display: block;
+        }
+
+        .empresa-info {
+            background: #f0f8ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border-left: 4px solid #004aad;
+        }
+
+        .empresa-info p {
+            color: #004aad;
+            font-weight: 600;
+            font-size: 16px;
+            margin: 0;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        .help-text {
+            display: block;
+            color: #666;
+            font-size: 13px;
+            font-weight: 400;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="email"],
+        .form-group input[type="tel"],
+        .form-group input[type="date"],
+        .form-group input[type="number"],
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #004aad;
+            box-shadow: 0 0 0 3px rgba(0, 74, 173, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .required::after {
+            content: " *";
+            color: #ff4444;
+            font-weight: bold;
+        }
+
+        .checkbox-group {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .checkbox-group label {
+            display: flex;
+            align-items: flex-start;
+            cursor: pointer;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            margin-right: 10px;
+            margin-top: 4px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .checkbox-group a {
+            color: #004aad;
+            text-decoration: underline;
+            font-weight: 600;
+        }
+
+        .checkbox-group a:hover {
+            color: #003380;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 18px;
+            background: #004aad;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .submit-btn:hover {
+            background: #003380;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 74, 173, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .submit-btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            margin: 20px 0 30px 0;
+            font-size: 14px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Pie legal (Ley 25.326) */
+        .footer .pie-legal { margin-top: 8px; font-size: 12px; line-height: 1.7; }
+        .footer a { color: #ffffff; text-decoration: underline; }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 15px;
+            color: #004aad;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 25px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .logo-container img {
+                max-width: 220px;
+            }
+
+            .form-title {
+                font-size: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 20px;
+            }
+
+            .submit-btn {
+                font-size: 16px;
+                padding: 15px;
+            }
+
+            .logo-container {
+                padding: 15px 20px;
+            }
+
+            .logo-container img {
+                max-width: 180px;
+            }
+        }
+
+        /* STAGING BANNER */
+        .staging-banner {
+            background: linear-gradient(135deg, #ff9800 0%, #ff5722 100%);
+            color: white;
+            padding: 12px 20px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 16px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 9999;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            letter-spacing: 1px;
+        }
+
+        body {
+            padding-top: 50px !important;
+        }
+        /* Ventana del Consentimiento Informado */
+        .modal-consentimiento { position: fixed; inset: 0; z-index: 10000; background: rgba(17, 24, 39, 0.6); display: flex; align-items: center; justify-content: center; padding: 16px; }
+        .modal-consentimiento[hidden], .modal-consentimiento-texto[hidden] { display: none; }
+        .modal-consentimiento-caja { background: #fff; border-radius: 12px; width: 100%; max-width: 720px; max-height: 90vh; display: flex; flex-direction: column; box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+        .modal-consentimiento-cabecera { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 1.25rem; border-bottom: 1px solid #e5e7eb; }
+        .modal-consentimiento-cabecera h2 { font-size: 1.05rem; margin: 0; color: #1f2937; }
+        .modal-consentimiento-x { background: none; border: none; font-size: 1.6rem; line-height: 1; cursor: pointer; color: #6b7280; padding: 0.25rem; width: auto; }
+        .modal-consentimiento-texto { padding: 1rem 1.25rem; overflow-y: auto; white-space: pre-wrap; font-size: 0.85rem; line-height: 1.55; overflow-wrap: anywhere; color: #1f2937; text-align: left; }
+        .modal-consentimiento-pie { display: flex; justify-content: flex-end; gap: 0.75rem; padding: 0.9rem 1.25rem; border-top: 1px solid #e5e7eb; flex-wrap: wrap; }
+        .modal-consentimiento-pie button { width: auto; margin: 0; padding: 0.7rem 1.4rem; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.95rem; }
+        .modal-consentimiento-cerrar { background: #fff; color: #1f2937; border: 1px solid #e5e7eb; }
+        .modal-consentimiento-aceptar { background: #004aad; color: #fff; border: none; }
+    </style>
+</head>
+<body>
+    <div class="staging-banner">
+        ⚠️ AMBIENTE STAGING - DATOS DE PRUEBA ÚNICAMENTE
+    </div>
+
+    <div class="header">
+        <div class="logo-container">
+            <img src="images/logo-qrlife.png" alt="QR Life - Tu información médica siempre contigo">
+        </div>
+        <h1>Ficha Médica Digital</h1>
+        <p>Complete sus datos médicos de forma segura</p>
+    </div>
+
+    <div class="container">
+        <div id="tokenScreen">
+            <h2 class="form-title">Acceso al Formulario</h2>
+            <div class="token-container">
+                <div class="token-input-group">
+                    <label for="tokenInput">Código de Empresa o Institución:</label>
+                    <input type="text" id="tokenInput" placeholder="Ejemplo: YPF-8X3K" autocomplete="off">
+                </div>
+                <button type="button" class="token-btn" id="tokenBtn">VERIFICAR ACCESO</button>
+                <div class="token-error" id="tokenError"></div>
+                <div class="loading" id="tokenLoading">⏳ Verificando código...</div>
+            </div>
+        </div>
+
+        <div id="formScreen">
+            <div class="empresa-info" id="empresaInfo">
+                <p><span id="empresaEtiqueta">Empresa</span>: <span id="empresaNombre"></span></p>
+            </div>
+
+            <h2 class="form-title" id="tituloFormulario">Información del Paciente</h2>
+
+            <form id="medicalForm">
+                <div class="form-group">
+                    <label for="nombreApellido" class="required" id="etiquetaNombre">Nombre y Apellido</label>
+                    <input type="text" id="nombreApellido" name="nombreApellido" required placeholder="Ingrese su nombre y apellido completo" maxlength="20">
+                    <span class="help-text">Máximo 20 caracteres</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="dni" class="required" id="etiquetaDni">DNI</label>
+                    <input type="text" id="dni" name="dni" required placeholder="12345678" maxlength="8" pattern="[0-9]{8}">
+                    <span class="help-text">Si tu DNI tiene 7 dígitos, anteponé un 0. Ejemplo: 1234567 → 01234567</span>
+                </div>
+
+                <input type="hidden" id="empresa" name="empresa">
+
+                <!-- COLEGIOS: se muestra solo si el código corresponde a una institución de tipo COLEGIO -->
+                <div id="seccionColegio" style="display: none;">
+                    <div class="form-group">
+                        <label for="grado" class="required">Grado / Año</label>
+                        <input type="text" id="grado" name="grado" maxlength="30" placeholder="Ejemplo: 3° grado">
+                    </div>
+                    <div class="form-group">
+                        <label for="division" class="required">División / Curso</label>
+                        <input type="text" id="division" name="division" maxlength="30" placeholder="Ejemplo: A">
+                    </div>
+                    <h2 class="form-title">Información médica del alumno/a</h2>
+                </div>
+
+                <div class="form-group">
+                    <label for="fechaNacimiento" class="required">Fecha de Nacimiento</label>
+                    <input type="date" id="fechaNacimiento" name="fechaNacimiento" min="1900-01-01" required>
+                    <small style="display: block; color: #666; font-size: 0.9em; margin-top: 5px;">
+                        Ingrese una fecha válida (entre 1900 y hoy)
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label for="peso" class="required">Peso (kg)</label>
+                    <input type="number" id="peso" name="peso" min="30" max="300" step="0.1" required placeholder="Ejemplo: 75.5">
+                    <small style="display: block; color: #666; font-size: 0.9em; margin-top: 5px;">
+                        Ingrese su peso en kilogramos
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label for="altura" class="required">Altura (cm)</label>
+                    <input type="number" id="altura" name="altura" min="100" max="250" step="1" required placeholder="Ejemplo: 175">
+                    <small style="display: block; color: #666; font-size: 0.9em; margin-top: 5px;">
+                        Ingrese su altura en centímetros
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label for="enfermedades" class="required">Enfermedades</label>
+                    <textarea id="enfermedades" name="enfermedades" required placeholder='Escriba "NINGUNA" si no tiene enfermedades que informar'></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="tipoSangre" class="required">Tipo y Factor de Sangre</label>
+                    <select id="tipoSangre" name="tipoSangre" required>
+                        <option value="">Seleccione su tipo de sangre</option>
+                        <option value="O+">O+</option>
+                        <option value="O-">O-</option>
+                        <option value="A+">A+</option>
+                        <option value="A-">A-</option>
+                        <option value="B+">B+</option>
+                        <option value="B-">B-</option>
+                        <option value="AB+">AB+</option>
+                        <option value="AB-">AB-</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="alergias" class="required">¿Es alérgico/a a algún medicamento, alimento o sustancia?</label>
+                    <textarea id="alergias" name="alergias" required placeholder='Escriba "NINGUNA" si no es alérgico, o liste sus alergias (Ej: Penicilina, frutos secos, látex)'></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="medicacion" class="required">¿Toma medicación de forma regular?</label>
+                    <textarea id="medicacion" name="medicacion" required placeholder='Escriba "NINGUNA" si no toma medicación, o indique nombre, dosis y frecuencia'></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="condicionEspecial" class="required">¿Tiene alguna condición médica que requiera atención especial?</label>
+                    <textarea id="condicionEspecial" name="condicionEspecial" required placeholder='Escriba "NINGUNA" si no tiene condiciones especiales, o liste (Ej: marcapasos, epilepsia, diabetes)'></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="cirugias" class="required">¿Ha tenido cirugías importantes o implantes médicos?</label>
+                    <textarea id="cirugias" name="cirugias" required placeholder='Escriba "NINGUNA" si no tuvo cirugías, o liste (Ej: prótesis, bypass, válvula cardíaca)'></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="discapacidad" class="required">¿Tiene alguna discapacidad física, sensorial o cognitiva relevante?</label>
+                    <textarea id="discapacidad" name="discapacidad" required placeholder='Escriba "NINGUNA" si no tiene discapacidades, o indique (Ej: movilidad reducida, sordera)'></textarea>
+                </div>
+
+                <!-- En COLEGIO se ocultan: el contacto y el correo son los del adulto responsable -->
+                <div id="seccionContactoEmpresa">
+                <div class="form-group">
+                    <label for="contactoNombre" class="required">Persona de contacto</label>
+                    <input type="text" id="contactoNombre" name="contactoNombre" required placeholder="Nombre completo de la persona de contacto">
+                </div>
+
+                <div class="form-group">
+                    <label for="contactoTelefono" class="required">Teléfono de contacto</label>
+                    <input type="tel" id="contactoTelefono" name="contactoTelefono" required placeholder="2991234567" pattern="[0-9]{10,15}">
+                    <span class="help-text">Ingrese solo números, sin espacios ni guiones. Ejemplo: 2991234567</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="email" class="required">Correo Electrónico</label>
+                    <input type="email" id="email" name="email" required placeholder="ejemplo@email.com">
+                </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="obraSocial" class="required">Obra Social</label>
+                    <input type="text" id="obraSocial" name="obraSocial" required placeholder="Nombre de su obra social o prepaga">
+                </div>
+
+                <!-- COLEGIOS: adulto responsable (contacto principal) y segundo contacto opcional, después de la Obra Social -->
+                <div id="seccionTutorColegio" style="display: none;">
+                    <h2 class="form-title">Adulto Responsable (contacto principal)</h2>
+                    <p class="help-text">Al escanear el QR del alumno/a se muestran el nombre, el vínculo y el teléfono del adulto responsable como contacto de emergencia. El DNI y el correo no se muestran.</p>
+                    <div class="form-group">
+                        <label for="tutorNombre" class="required">Nombre y Apellido</label>
+                        <input type="text" id="tutorNombre" name="tutorNombre" maxlength="80" placeholder="Nombre completo del adulto responsable">
+                    </div>
+                    <div class="form-group">
+                        <label for="tutorDni" class="required">DNI</label>
+                        <input type="text" id="tutorDni" name="tutorDni" maxlength="8" inputmode="numeric" pattern="[0-9]{7,8}" placeholder="12345678">
+                    </div>
+                    <div class="form-group">
+                        <label for="tutorVinculo" class="required">Vínculo con el alumno/a</label>
+                        <select id="tutorVinculo" name="tutorVinculo">
+                            <option value="">Seleccione</option>
+                            <option value="Madre">Madre</option>
+                            <option value="Padre">Padre</option>
+                            <option value="Tutor/a legal">Tutor/a legal</option>
+                            <option value="Otro familiar a cargo">Otro familiar a cargo</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="tutorTelefono" class="required">Teléfono</label>
+                        <input type="tel" id="tutorTelefono" name="tutorTelefono" pattern="[0-9]{10,15}" placeholder="2991234567">
+                        <span class="help-text">Solo números, sin espacios ni guiones.</span>
+                    </div>
+                    <div class="form-group">
+                        <label for="tutorEmail" class="required">Correo electrónico</label>
+                        <input type="email" id="tutorEmail" name="tutorEmail" maxlength="120" placeholder="ejemplo@email.com">
+                        <span class="help-text">Recibirá la confirmación de la inscripción.</span>
+                    </div>
+                </div>
+                <div id="seccionSegundoContacto" style="display: none;">
+                    <h2 class="form-title">Segundo contacto de emergencia (opcional)</h2>
+                    <div class="form-group">
+                        <label for="segundoContactoNombre">Nombre y vínculo</label>
+                        <input type="text" id="segundoContactoNombre" name="segundoContactoNombre" maxlength="80" placeholder="Otro familiar o contacto alternativo">
+                    </div>
+                    <div class="form-group">
+                        <label for="segundoContactoTelefono">Teléfono alternativo</label>
+                        <input type="tel" id="segundoContactoTelefono" name="segundoContactoTelefono" pattern="[0-9]{10,15}" placeholder="2991234567">
+                        <span class="help-text">Opcional. Si lo completás, también se muestra al escanear el QR.</span>
+                    </div>
+                </div>
+
+                <!-- COLEGIOS: Consentimiento Informado Parental (texto servido por el backend) -->
+                <div id="consentimientoColegioGrupo" style="display: none;">
+                    <div class="checkbox-group">
+                        <label>
+                            <input type="checkbox" id="consentimientoParental" name="consentimientoParental">
+                            <span><span id="casillaParental">Como madre, padre, tutor/a legal o adulto responsable, declaro estar facultado/a para representar al alumno/a y acepto el Consentimiento Informado Parental (Versión 1.1-PARENTAL) en su representación.</span> <a href="#" id="verConsentimientoParental" role="button">Ver Consentimiento Informado</a> <span style="color: #ff4444; font-weight: bold;">*</span></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="checkbox-group" id="consentimientoEmpresaGrupo">
+                    <label>
+                        <input type="checkbox" id="consentimiento" name="consentimiento" required>
+                        <span>Acepto el Consentimiento Informado (Versión 1.4.2). Declaro que otorgo este consentimiento de manera libre y voluntaria, y comprendo que al escanear mi credencial QR cualquier persona con acceso físico al código o al enlace podrá ver, sin contraseña, mi Nombre, DNI, Empresa y los datos médicos que declaro. Antes de aceptar, debe leer el documento completo aquí: <a href="#" id="verConsentimientoEmpresa" role="button">Ver Consentimiento Informado</a> <span style="color: #ff4444; font-weight: bold;">*</span></span>
+                    </label>
+                </div>
+
+                <button type="submit" class="submit-btn" id="submitBtn">Enviar Información Médica</button>
+                <div class="loading" id="loading">⏳ Enviando datos de forma segura...</div>
+            </form>
+
+            <!-- Consentimiento Informado en una ventana: 1.1-PARENTAL (colegios) o vigente de Empresas (texto del servidor) -->
+            <div id="modalConsentimiento" class="modal-consentimiento" hidden>
+                <div class="modal-consentimiento-caja" role="dialog" aria-modal="true" aria-labelledby="tituloModalConsentimiento">
+                    <div class="modal-consentimiento-cabecera">
+                        <h2 id="tituloModalConsentimiento">Consentimiento Informado</h2>
+                        <button type="button" class="modal-consentimiento-x" id="cerrarModalConsentimientoX" aria-label="Cerrar">&times;</button>
+                    </div>
+                    <div class="modal-consentimiento-texto" id="textoParental" tabindex="0">Cargando el texto del consentimiento...</div>
+                    <div class="modal-consentimiento-texto" id="textoEmpresa" tabindex="0" hidden>Cargando el texto del consentimiento...</div>
+                    <div class="modal-consentimiento-pie">
+                        <button type="button" class="modal-consentimiento-cerrar" id="cerrarModalConsentimiento">Cerrar</button>
+                        <button type="button" class="modal-consentimiento-aceptar" id="aceptarModalConsentimiento">Aceptar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        © 2026 QR Life - Tu información médica siempre contigo
+        <div class="pie-legal">
+            QR Life — Protección de Datos Personales (Ley 25.326) · Contacto: <a href="mailto:contacto@qrlife.com.ar">contacto@qrlife.com.ar</a><br>
+            <a href="https://qrlife.com.ar/privacidad" target="_blank" rel="noopener">Política de Privacidad</a> · <a href="https://qrlife.com.ar/terminos" target="_blank" rel="noopener">Términos de Uso</a> · <a href="mailto:contacto@qrlife.com.ar?subject=Solicitud%20de%20Baja%20-%20QR%20Life">Solicitar baja o modificación de datos</a>
+        </div>
+    </div>
+
+    <!-- REV-MIG-03 4.2 Fase 5: URL del backend y sesión de Firebase (solo para el alta desde el panel) -->
+    <script src="qrlife-config.js"></script>
+    <script src="qrlife-auth.js"></script>
+    <script>
+        const SCRIPT_URL = window.QRL_CONFIG.WEB_APP_URL;
+        let modoSesion = false;      // alta desde el panel: la cuenta se identifica con el ID token de Firebase
+        let adaptadorSesion = null;  // se inicializa solo en modo sesión
+
+        let empresaValidada = '';
+        let tokenValidado = '';
+        let tipoOrganizacion = 'EMPRESA';   // 'COLEGIO' cuando el código es de una institución educativa
+        const VERSION_CONSENTIMIENTO_PARENTAL = '1.1-PARENTAL';
+
+        // IP pública para el límite de intentos del servidor (si no se obtiene en 3 s se valida igual)
+        async function obtenerIpCliente() {
+            try {
+                const control = new AbortController();
+                const corte = setTimeout(() => control.abort(), 3000);
+                const respuesta = await fetch('https://api.ipify.org?format=json', { signal: control.signal });
+                clearTimeout(corte);
+                const datos = await respuesta.json();
+                return datos.ip || '';
+            } catch (e) {
+                return '';
+            }
+        }
+
+        const tokenScreen = document.getElementById('tokenScreen');
+        const formScreen = document.getElementById('formScreen');
+        const tokenInput = document.getElementById('tokenInput');
+        const tokenBtn = document.getElementById('tokenBtn');
+        const tokenError = document.getElementById('tokenError');
+        const tokenLoading = document.getElementById('tokenLoading');
+        const empresaNombre = document.getElementById('empresaNombre');
+        const empresaInput = document.getElementById('empresa');
+        const form = document.getElementById('medicalForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const loading = document.getElementById('loading');
+
+        // Precarga con la cuenta: POST {action:'obtener_datos_usuario', idToken} (DP-06). Sin sesión de Firebase no hace nada.
+        async function precargarDatosUsuario() {
+            if (!adaptadorSesion || !adaptadorSesion.usuarioActual()) return;
+
+            try {
+                const data = await window.QRLAuth.llamarProtegida(adaptadorSesion, 'obtener_datos_usuario');
+
+                if (data.success) {
+                    document.getElementById('nombreApellido').value = data.nombre || '';
+                    document.getElementById('dni').value = data.dni || '';
+                    document.getElementById('email').value = data.email || '';
+                    empresaValidada = data.empresa || empresaValidada;
+                } else {
+                    console.error('Error al obtener datos de usuario:', data.error);
+                }
+            } catch (error) {
+                console.error('Error de fetch al precargar:', error);
+            }
+        }
+
+        // Datos de la cuenta (alta desde el panel): el DNI queda fijo porque el servidor solo acepta el de la cuenta
+        function precargarDesdeCuenta(cuenta) {
+            const dni = document.getElementById('dni');
+            if (cuenta.dni) { dni.value = cuenta.dni; dni.readOnly = true; }
+            if (cuenta.email) {
+                const destino = tipoOrganizacion === 'COLEGIO' ? document.getElementById('tutorEmail') : document.getElementById('email');
+                if (destino && !destino.value) destino.value = cuenta.email;
+            }
+        }
+
+        async function validarYMostrarFormulario(token, esTokenSesion = false) {
+            // En modo sesión no hay código: la credencial es el ID token, que nunca se muestra ni se guarda
+            if (!esTokenSesion) tokenInput.value = token;
+
+            if (!token && !esTokenSesion) {
+                mostrarError('Por favor, ingrese el código de acceso');
+                return;
+            }
+
+            tokenBtn.disabled = true;
+            tokenLoading.classList.add('active');
+            tokenError.classList.remove('show');
+
+            let action = 'validarToken';
+
+            try {
+                let resultado;
+                if (esTokenSesion) {
+                    // Alta desde el panel: POST con el ID token de Firebase; nada viaja en la URL
+                    resultado = await window.QRLAuth.llamarProtegida(adaptadorSesion, 'obtener_datos_usuario');
+                } else {
+                    // Ruta pública sin cambios: código institucional por GET validarToken (+ IP para el límite de intentos)
+                    let apiUrl = `${SCRIPT_URL}?action=${action}&token=${encodeURIComponent(token)}`;
+                    const ipCliente = await obtenerIpCliente();
+                    if (ipCliente) apiUrl += `&ip=${encodeURIComponent(ipCliente)}`;
+
+                    const response = await fetch(apiUrl);
+                    resultado = await response.json();
+                }
+
+                tokenLoading.classList.remove('active');
+                tokenBtn.disabled = false;
+
+                if (resultado.success || resultado.valido) { 
+                    
+                    if (esTokenSesion) {
+                        // Alta desde el panel: la sesión identifica la cuenta y su organización (no se pide el código)
+                        empresaValidada = resultado.empresa || '';
+                        tipoOrganizacion = resultado.tipo === 'COLEGIO' ? 'COLEGIO' : 'EMPRESA';
+                        tokenValidado = '';   // el alta lleva el ID token vigente, que se pide al enviar
+                        modoSesion = true;
+                    } else {
+                        if (resultado.valido === false) {
+                            mostrarError(resultado.mensaje || 'Código de acceso incorrecto');
+                            return;
+                        }
+                        empresaValidada = resultado.empresa;
+                        tokenValidado = token;
+                        tipoOrganizacion = resultado.tipo === 'COLEGIO' ? 'COLEGIO' : 'EMPRESA';
+                    }
+
+                    if (esTokenSesion) {
+                        sessionStorage.removeItem('qrlife_token');
+                        sessionStorage.setItem('qrlife_modo', 'sesion');
+                    } else {
+                        sessionStorage.setItem('qrlife_token', token);
+                        sessionStorage.removeItem('qrlife_modo');
+                    }
+                    sessionStorage.setItem('qrlife_empresa', empresaValidada);
+                    sessionStorage.setItem('qrlife_tipo', tipoOrganizacion);
+                    mostrarFormulario();
+                    if (esTokenSesion) precargarDesdeCuenta(resultado);
+                    
+                } else if (esTokenSesion && (resultado._sesionInvalida || resultado.error === 'SESION_INVALIDA')) {
+                    mostrarError('Sesión expirada o cerrada. Ingresá nuevamente desde el panel.');
+                } else {
+                    mostrarError(resultado.error || resultado.mensaje || 'Código de acceso o sesión inválida');
+                }
+
+            } catch (error) {
+                console.error('Error al validar token:', error);
+                tokenLoading.classList.remove('active');
+                tokenBtn.disabled = false;
+                mostrarError('Error de conexión. Por favor, intente nuevamente.');
+            }
+        }
+
+        // Modo sesión (alta desde el panel): solo con una sesión de Firebase activa. Devuelve true si quedó activo.
+        async function iniciarModoSesion() {
+            try {
+                const r = await window.QRLAuth.iniciar();
+                if (r.pendiente) return false;
+                adaptadorSesion = r;
+                const usuario = await adaptadorSesion.esperarEstado();
+                if (!usuario) return false;
+                await validarYMostrarFormulario('', true);
+                return true;
+            } catch (error) {
+                console.error('QR Life: no se pudo cargar la autenticación');
+                return false;
+            }
+        }
+
+        window.addEventListener('load', async () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const vieneDelPanel = urlParams.get('origen') === 'panel' || urlParams.has('token');
+
+            if (urlParams.has('token')) {
+                // Enlace heredado con credencial en la URL: no se usa y se quita de la barra de direcciones y del historial
+                urlParams.delete('token');
+                const resto = urlParams.toString();
+                history.replaceState(null, '', window.location.pathname + (resto ? '?' + resto : '') + window.location.hash);
+            }
+
+            if (vieneDelPanel || sessionStorage.getItem('qrlife_modo') === 'sesion') {
+                if (await iniciarModoSesion()) return;
+                sessionStorage.removeItem('qrlife_modo');
+            }
+
+            const tokenGuardado = sessionStorage.getItem('qrlife_token');
+            const empresaGuardada = sessionStorage.getItem('qrlife_empresa');
+
+            if (tokenGuardado && empresaGuardada) {
+                // Código institucional ya validado en esta pestaña (ruta pública, sin cambios)
+                empresaValidada = empresaGuardada;
+                tokenValidado = tokenGuardado;
+                tipoOrganizacion = sessionStorage.getItem('qrlife_tipo') === 'COLEGIO' ? 'COLEGIO' : 'EMPRESA';
+                precargarDatosUsuario();   // solo actúa con sesión de Firebase (POST); con código institucional no hace nada
+                mostrarFormulario();
+            } else {
+                tokenScreen.style.display = 'block';
+            }
+        });
+
+        tokenBtn.addEventListener('click', () => {
+            validarYMostrarFormulario(tokenInput.value.trim().toUpperCase(), false);
+        });
+
+        function mostrarError(mensaje) {
+            tokenError.textContent = mensaje;
+            tokenError.classList.add('show');
+        }
+
+        function mostrarFormulario() {
+            tokenScreen.style.display = 'none';
+            formScreen.style.display = 'block';
+            empresaNombre.textContent = empresaValidada;
+            empresaInput.value = empresaValidada;
+            if (tipoOrganizacion === 'COLEGIO') aplicarModoColegio();
+        }
+
+        // COLEGIOS: etiquetas de alumno, Grado/División, Adulto Responsable y Consentimiento Parental.
+        // En EMPRESA no se ejecuta: el formulario queda exactamente como antes.
+        function aplicarModoColegio() {
+            document.getElementById('empresaEtiqueta').textContent = 'Colegio';
+            document.getElementById('tituloFormulario').textContent = 'Información del Alumno/a';
+            document.getElementById('etiquetaNombre').textContent = 'Nombre y Apellido del alumno/a';
+            document.getElementById('nombreApellido').maxLength = 50;   // nombre completo del alumno (hasta 50 caracteres)
+            document.getElementById('etiquetaDni').textContent = 'DNI del alumno/a (no se muestra al escanear el QR)';
+            document.getElementById('seccionColegio').style.display = 'block';
+            document.getElementById('seccionTutorColegio').style.display = 'block';
+            document.getElementById('seccionSegundoContacto').style.display = 'block';
+            ['grado', 'division', 'tutorNombre', 'tutorDni', 'tutorVinculo', 'tutorTelefono', 'tutorEmail'].forEach(function (id) {
+                document.getElementById(id).required = true;
+            });
+            document.getElementById('seccionContactoEmpresa').style.display = 'none';
+            ['contactoNombre', 'contactoTelefono', 'email'].forEach(function (id) {
+                document.getElementById(id).required = false;
+            });
+            document.getElementById('consentimientoEmpresaGrupo').style.display = 'none';
+            document.getElementById('consentimiento').required = false;
+            document.getElementById('consentimientoColegioGrupo').style.display = 'block';
+            document.getElementById('consentimientoParental').required = true;
+            // Rangos para niñas, niños y adolescentes
+            document.getElementById('peso').min = '2';
+            document.getElementById('altura').min = '40';
+            cargarTextoParental();
+        }
+
+
+        // Segundo contacto opcional: si se completa uno de los dos campos, se piden ambos
+        (function () {
+            const n = document.getElementById('segundoContactoNombre'), t = document.getElementById('segundoContactoTelefono');
+            if (!n || !t) return;
+            const sync = function () { const alguno = n.value.trim() !== '' || t.value.trim() !== ''; n.required = alguno; t.required = alguno; };
+            n.addEventListener('input', sync); t.addEventListener('input', sync); sync();
+        })();
+
+        // Ventana del Consentimiento Informado (Colegio: 1.1-PARENTAL / Empresa: vigente, ambos del servidor)
+        const VERSION_CONSENTIMIENTO_EMPRESA = '1.4.2';
+        let textoEmpresaCargado = false, tipoVentana = 'EMPRESA', focoPrevioVentana = null;
+        function abrirVentanaConsentimiento(tipo, e) {
+            if (e) { e.preventDefault(); e.stopPropagation(); }
+            tipoVentana = tipo;
+            const parental = tipo === 'COLEGIO';
+            document.getElementById('tituloModalConsentimiento').textContent = parental
+                ? 'Consentimiento Informado Parental (Versión ' + VERSION_CONSENTIMIENTO_PARENTAL + ')'
+                : 'Consentimiento Informado (Versión ' + VERSION_CONSENTIMIENTO_EMPRESA + ')';
+            const tParental = document.getElementById('textoParental'), tEmpresa = document.getElementById('textoEmpresa');
+            tParental.hidden = !parental; tEmpresa.hidden = parental;
+            if (!parental && !textoEmpresaCargado) {
+                fetch(`${SCRIPT_URL}?action=textoConsentimiento&version=${encodeURIComponent(VERSION_CONSENTIMIENTO_EMPRESA)}`)
+                    .then(r => r.json())
+                    .then(d => { if (!d.success) throw new Error('sin texto'); tEmpresa.textContent = d.texto; textoEmpresaCargado = true; })
+                    .catch(() => { tEmpresa.textContent = 'No se pudo cargar el texto del consentimiento. Cerrá esta ventana y volvé a intentarlo.'; });
+            }
+            focoPrevioVentana = document.activeElement;
+            document.getElementById('modalConsentimiento').hidden = false;
+            document.body.style.overflow = 'hidden';
+            (parental ? tParental : tEmpresa).scrollTop = 0;
+            document.getElementById('cerrarModalConsentimientoX').focus();
+        }
+        function cerrarVentanaConsentimiento() {
+            const modal = document.getElementById('modalConsentimiento');
+            if (modal.hidden) return;
+            modal.hidden = true; document.body.style.overflow = '';
+            if (focoPrevioVentana && focoPrevioVentana.focus) focoPrevioVentana.focus();
+        }
+        document.getElementById('verConsentimientoParental').addEventListener('click', (e) => abrirVentanaConsentimiento('COLEGIO', e));
+        document.getElementById('verConsentimientoEmpresa').addEventListener('click', (e) => abrirVentanaConsentimiento('EMPRESA', e));
+        document.getElementById('cerrarModalConsentimiento').addEventListener('click', cerrarVentanaConsentimiento);
+        document.getElementById('cerrarModalConsentimientoX').addEventListener('click', cerrarVentanaConsentimiento);
+        document.getElementById('aceptarModalConsentimiento').addEventListener('click', () => {
+            // "Aceptar" marca la casilla solo si el texto se pudo leer
+            const parental = tipoVentana === 'COLEGIO';
+            const leido = parental ? !/^(Cargando|No se pudo)/.test(document.getElementById('textoParental').textContent) : textoEmpresaCargado;
+            if (leido) document.getElementById(parental ? 'consentimientoParental' : 'consentimiento').checked = true;
+            cerrarVentanaConsentimiento();
+        });
+        document.getElementById('modalConsentimiento').addEventListener('click', (e) => { if (e.target.id === 'modalConsentimiento') cerrarVentanaConsentimiento(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrarVentanaConsentimiento(); });
+
+        async function cargarTextoParental() {
+            const caja = document.getElementById('textoParental');
+            try {
+                const respuesta = await fetch(`${SCRIPT_URL}?action=textoConsentimiento&version=${encodeURIComponent(VERSION_CONSENTIMIENTO_PARENTAL)}`);
+                const datos = await respuesta.json();
+                caja.textContent = datos.success ? datos.texto : 'No se pudo cargar el texto del consentimiento. Recargue la página.';
+                // La casilla muestra el mismo texto literal que el servidor guarda con la aceptación
+                if (datos.success && datos.casilla) document.getElementById('casillaParental').textContent = datos.casilla;
+            } catch (e) {
+                caja.textContent = 'No se pudo cargar el texto del consentimiento. Recargue la página.';
+            }
+        }
+
+        ['tutorDni', 'tutorTelefono'].forEach(function (id) {
+            document.getElementById(id).addEventListener('input', function () {
+                this.value = this.value.replace(/[^0-9]/g, '').slice(0, id === 'tutorDni' ? 8 : 15);
+            });
+        });
+
+        document.getElementById('dni').addEventListener('input', function(e) {
+            this.value = this.value.replace(/[^0-9]/g, '');
+            if (this.value.length > 8) {
+                this.value = this.value.slice(0, 8);
+            }
+        });
+
+        document.getElementById('dni').addEventListener('blur', function(e) {
+            if (this.value.length === 7) {
+                this.value = '0' + this.value;
+            }
+        });
+
+        document.getElementById('contactoTelefono').addEventListener('input', function(e) {
+            this.value = this.value.replace(/[^0-9]/g, '');
+            if (this.value.length > 15) {
+                this.value = this.value.slice(0, 15);
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            var hoy = new Date();
+            var año = hoy.getFullYear();
+            var mes = String(hoy.getMonth() + 1).padStart(2, '0');
+            var dia = String(hoy.getDate()).padStart(2, '0');
+            var fechaMax = año + '-' + mes + '-' + dia;
+            
+            var inputFecha = document.getElementById('fechaNacimiento');
+            if (inputFecha) {
+                inputFecha.setAttribute('max', fechaMax);
+            }
+        });
+        
+        document.getElementById('dni').addEventListener('paste', function(e) {
+            e.preventDefault();
+            const pastedText = (e.clipboardData || window.clipboardData).getData('text');
+            const numericText = pastedText.replace(/[^0-9]/g, '').slice(0, 8);
+            this.value = numericText;
+        });
+
+        document.getElementById('contactoTelefono').addEventListener('paste', function(e) {
+            e.preventDefault();
+            const pastedText = (e.clipboardData || window.clipboardData).getData('text');
+            const numericText = pastedText.replace(/[^0-9]/g, '').slice(0, 15);
+            this.value = numericText;
+        });
+
+        // Doble envío: deshabilitado y "Guardando..." desde el primer clic; se rehabilita solo ante error
+        let envioEnCurso = false;
+        const TEXTO_ENVIAR = submitBtn.textContent;
+        function bloquearEnvio() { envioEnCurso = true; submitBtn.disabled = true; submitBtn.textContent = 'Guardando...'; }
+        function liberarEnvio() { envioEnCurso = false; submitBtn.disabled = false; submitBtn.textContent = TEXTO_ENVIAR; }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (envioEnCurso) return;
+            bloquearEnvio();
+
+            const fechaNacInput = document.getElementById('fechaNacimiento');
+            if (fechaNacInput && fechaNacInput.value) {
+                const fechaNac = new Date(fechaNacInput.value);
+                const hoy = new Date();
+                
+                let edad = hoy.getFullYear() - fechaNac.getFullYear();
+                const mes = hoy.getMonth() - fechaNac.getMonth();
+                if (mes < 0 || (mes === 0 && hoy.getDate() < fechaNac.getDate())) {
+                    edad--;
+                }
+                
+                if (fechaNac > hoy) {
+                    alert('⚠️ ERROR: Fecha de nacimiento inválida\n\nLa fecha de nacimiento no puede ser posterior a hoy.');
+                    liberarEnvio();
+                    return;
+                }
+                
+                if (edad < 0 || edad > 120 || fechaNac.getFullYear() < 1900) {
+                    alert('⚠️ ERROR: Fecha de nacimiento inválida\n\nPor favor, verifique la fecha ingresada.');
+                    liberarEnvio();
+                    return;
+                }
+            }
+
+            const esColegioEnvio = tipoOrganizacion === 'COLEGIO';
+            if (esColegioEnvio) {
+                if (!document.getElementById('consentimientoParental').checked) {
+                    alert('⚠️ Debe aceptar el Consentimiento Informado Parental para continuar.');
+                    liberarEnvio();
+                    return;
+                }
+            } else if (!document.getElementById('consentimiento').checked) {
+                alert('⚠️ Debe aceptar el Consentimiento Informado para continuar.');
+                liberarEnvio();
+                return;
+            }
+
+            loading.classList.add('active');
+
+            // 🔥 CAPTURAR IP Y NAVEGADOR PRIMERO
+            let ipCapturada = 'No disponible';
+            let navegadorCapturado = navigator.userAgent;
+
+            try {
+                const ipResponse = await fetch('https://api.ipify.org?format=json');
+                const ipData = await ipResponse.json();
+                ipCapturada = ipData.ip;
+                console.log('✅ IP capturada:', ipCapturada);
+            } catch (ipError) {
+                console.log('❌ No se pudo capturar IP:', ipError);
+            }
+
+            // 🔥 AHORA SÍ crear formData con los valores ya capturados
+            const formData = {
+                action: 'formulario_medico_nuevo',
+                nombreApellido: document.getElementById('nombreApellido').value.trim(),
+                dni: document.getElementById('dni').value.trim(),
+                empresa: empresaValidada,
+                fechaNacimiento: document.getElementById('fechaNacimiento').value,
+                peso: document.getElementById('peso').value,
+                altura: document.getElementById('altura').value,
+                enfermedades: document.getElementById('enfermedades').value.trim(),
+                tipoSangre: document.getElementById('tipoSangre').value,
+                alergias: document.getElementById('alergias').value.trim(),
+                medicacion: document.getElementById('medicacion').value.trim(),
+                condicionEspecial: document.getElementById('condicionEspecial').value.trim(),
+                cirugias: document.getElementById('cirugias').value.trim(),
+                discapacidad: document.getElementById('discapacidad').value.trim(),
+                contactoNombre: document.getElementById('contactoNombre').value.trim(),
+                contactoTelefono: document.getElementById('contactoTelefono').value.trim(),
+                email: document.getElementById('email').value.trim(),
+                obraSocial: document.getElementById('obraSocial').value.trim(),
+                consentimientoAceptado: true,
+                vertical: tipoOrganizacion,   // el servidor rechaza si no coincide con el tipo del código
+                token: tokenValidado,
+                timestamp: new Date().toISOString(),
+                navegador: navegadorCapturado,
+                ipUsuario: ipCapturada
+            };
+
+            if (esColegioEnvio) {
+                // El correo es el del adulto responsable; el contacto es el segundo contacto opcional
+                ['grado', 'division', 'tutorNombre', 'tutorDni', 'tutorVinculo', 'tutorTelefono', 'tutorEmail'].forEach(function (id) {
+                    formData[id] = document.getElementById(id).value.trim();
+                });
+                formData.email = formData.tutorEmail;
+                // Segundo contacto opcional: vacío → el servidor usa al adulto responsable como contacto
+                formData.contactoNombre = document.getElementById('segundoContactoNombre').value.trim();
+                formData.contactoTelefono = document.getElementById('segundoContactoTelefono').value.trim();
+                formData.consentimientoParentalAceptado = true;
+            }
+
+            console.log('🔍 DATOS FINALES:', {
+                navegador: formData.navegador,
+                ipUsuario: formData.ipUsuario
+            });
+
+            // Alta desde el panel (DP-08): sin código institucional; la cuenta se acredita con el ID token vigente,
+            // en el cuerpo del POST (nunca en la URL). El alta pública con código queda exactamente igual.
+            if (modoSesion) {
+                delete formData.token;
+                try {
+                    formData.idToken = await adaptadorSesion.obtenerIdToken(false);
+                } catch (errorSesion) {
+                    loading.classList.remove('active');
+                    liberarEnvio();
+                    alert('❌ Sesión expirada o cerrada. Ingresá nuevamente desde el panel.');
+                    return;
+                }
+            }
+
+            const params = new URLSearchParams();
+            for (const key in formData) {
+                params.append(key, formData[key]);
+            }
+
+            try {
+                const response = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: params.toString() 
+                });
+
+                const result = await response.json(); 
+
+                loading.classList.remove('active');
+
+                if (result.success) {
+                    alert('✅ ¡Ficha médica enviada correctamente!\n\n' +
+                          'Sus datos han sido registrados de forma segura.\n' +
+                          'Será redirigido al panel en breve.');
+                    
+                    sessionStorage.removeItem('qrlife_token');
+                    sessionStorage.removeItem('qrlife_empresa');
+                    sessionStorage.removeItem('qrlife_tipo');
+                    sessionStorage.removeItem('qrlife_modo');
+                    // window.location.href = 'https://qrlife.com.ar/panel.html';
+                    console.log('✅ STAGING: Submit exitoso. NO se redirige a panel.');
+                    // Éxito: el botón queda deshabilitado (no se puede volver a enviar la misma ficha)
+                    submitBtn.textContent = '✅ Ficha enviada';
+                } else {
+                     liberarEnvio();
+                     alert('❌ Error en el servidor: ' + (result.error || 'Intente de nuevo.'));
+                }
+
+            } catch (error) {
+                console.error('Error:', error);
+                loading.classList.remove('active');
+                liberarEnvio();
+                alert('❌ Error al enviar la ficha médica. Error de conexión.');
+            }
+        });
+    </script>
+</body>
+</html>

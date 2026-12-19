@@ -1,0 +1,20 @@
+{
+  "paquete": "firebase@13.5.1",
+  "licencia": "Apache-2.0",
+  "integridadTarball": "sha512-xNH0fYknwGxctmTjY34Zvfhwzup9NqCCZH7G93eGeBmsQ9SRdEtYQ0RtqVzYy+IbCftVbwoREsfnc2Ko3qLRFg==",
+  "archivos": [
+    {
+      "archivo": "firebase-app.js",
+      "sha256Paquete": "5e91c45ba27eba8764731a071d7892413bd3aede7d5ea3ad718bbb82c61b9115",
+      "sha256Final": "5e91c45ba27eba8764731a071d7892413bd3aede7d5ea3ad718bbb82c61b9115",
+      "cambio": "ninguno"
+    },
+    {
+      "archivo": "firebase-auth.js",
+      "sha256Paquete": "ff4b1670d5e7b94fb34f9cb5e74268bba34cbc7c3820898ff5c50dd7afeac2a7",
+      "sha256Final": "ffdd383a7e65e94408d2929b9b868a662b28c722230922182682ebfc958d4e5d",
+      "cambio": "importación de firebase-app.js: URL absoluta de gstatic → ./firebase-app.js"
+    }
+  ],
+  "nota": "Archivos idénticos (antes del cambio) a https://www.gstatic.com/firebasejs/13.5.1/ — comprobado en QRF10."
+}

@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Life - Panel de Control</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .panel-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .header h1 {
+            font-size: 32px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .user-info {
+            background: #f5f5f5;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .user-info h2 {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        .user-info p {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .user-info strong {
+            color: #333;
+        }
+
+        .content {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .content h2 {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        .content p {
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .actions {
+            display: grid;
+            gap: 16px;
+        }
+
+        .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 18px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-decoration: none;
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: #333;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            font-size: 18px;
+            color: #667eea;
+        }
+
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #fee;
+            border: 2px solid #fcc;
+            color: #c33;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 30px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            .panel-container {
+                padding: 0;
+            }
+
+            .header, .content {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .content h2 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="panel-container">
+        <div class="header">
+            <h1>🏥 QR Life</h1>
+            <p>Panel de Control - STAGING</p>
+
+            <div class="user-info" id="userInfo" style="display: none;">
+                <h2>Información de Sesión</h2>
+                <p><strong>Usuario:</strong> <span id="infoUsuario">-</span></p>
+                <p><strong>Empresa:</strong> <span id="infoEmpresa">-</span></p>
+                <p><strong>Email:</strong> <span id="infoEmail">-</span></p>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- ESTADO: CARGANDO -->
+            <div id="loadingState" class="loading">
+                <div class="loading-spinner"></div>
+                <p>Verificando sesión...</p>
+            </div>
+
+            <!-- ESTADO: ERROR -->
+            <div id="errorState" class="error" style="display: none;">
+                <p id="errorMessage">Error al verificar la sesión</p>
+                <button class="btn btn-primary" onclick="volverAlLogin()" style="margin-top: 16px;">
+                    Volver al Login
+                </button>
+            </div>
+
+            <!-- ESTADO: PANEL -->
+            <div id="panelState" style="display: none;">
+                <h2>Panel de Control</h2>
+                <p>Tu sesión ha sido verificada correctamente.<br>¿Qué deseas hacer?</p>
+
+                <div class="actions">
+                    <button class="btn btn-primary" onclick="verFichaMedica()">
+                        📋 Ver Ficha Médica
+                    </button>
+
+                    <button class="btn btn-secondary" onclick="actualizarFicha()">
+                        ✏️ Actualizar Ficha Médica
+                    </button>
+
+                    <button class="btn btn-danger" onclick="cerrarSesion()">
+                        🚪 Cerrar Sesión
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>QR Life STAGING &copy; 2026</p>
+            <p><small>Ambiente de pruebas - No usar en producción</small></p>
+        </div>
+    </div>
+
+    <!-- REV-MIG-03 4.2 Fase 5: sesión de Firebase Auth; llamadas protegidas por POST (DP-06). Ver qrlife-auth.js -->
+    <script src="qrlife-config.js"></script>
+    <script src="qrlife-auth.js"></script>
+    <script>
+        const CONFIG = window.QRL_CONFIG;
+        const QRLAuth = window.QRLAuth;
+        let tipoCuenta = 'EMPRESA';
+        let adaptador = null;
+        let verificando = false;
+
+        // ============================================
+        // ELEMENTOS DOM
+        // ============================================
+        const loadingState = document.getElementById('loadingState');
+        const errorState = document.getElementById('errorState');
+        const panelState = document.getElementById('panelState');
+        const errorMessage = document.getElementById('errorMessage');
+        const userInfo = document.getElementById('userInfo');
+
+        // ============================================
+        // FUNCIÓN: VERIFICAR SESIÓN (POST {action:'obtener_datos_usuario', idToken})
+        // ============================================
+        async function verificarSesion() {
+            if (verificando || !adaptador) return false;
+            verificando = true;
+            try {
+                if (!adaptador.usuarioActual()) {
+                    volverAlLogin();
+                    return false;
+                }
+                const resultado = await QRLAuth.llamarProtegida(adaptador, 'obtener_datos_usuario');
+                if (resultado.success) {
+                    mostrarPanel(resultado.data || resultado);
+                    return true;
+                }
+                if (resultado._sesionInvalida || (resultado.error === 'SESION_INVALIDA' && resultado._sdk)) {
+                    // Rechazada también con token renovado (o el SDK no tiene sesión) → cerrar y volver al ingreso
+                    await adaptador.cerrarSesion().catch(() => {});
+                    QRLAuth.limpiarClavesHeredadas();
+                    mostrarError(QRLAuth.MENSAJES.sesion);
+                    return false;
+                }
+                if (resultado.error === 'SERVICIO_NO_DISPONIBLE') {
+                    // No se cierra la sesión local (plan §5.3.2)
+                    mostrarError(resultado.mensaje || QRLAuth.MENSAJES.servicio);
+                    return false;
+                }
+                mostrarError(resultado.mensaje || QRLAuth.MENSAJES.generico);
+                return false;
+            } catch (error) {
+                console.error('QR Life: error al verificar la sesión');
+                mostrarError(QRLAuth.MENSAJES.servicio);
+                return false;
+            } finally {
+                verificando = false;
+            }
+        }
+
+        // ============================================
+        // FUNCIÓN: MOSTRAR PANEL
+        // ============================================
+        function mostrarPanel(datos) {
+            loadingState.style.display = 'none';
+            errorState.style.display = 'none';
+
+            if (datos) {
+                tipoCuenta = String(datos.tipo || '').toUpperCase() === 'COLEGIO' ? 'COLEGIO' : 'EMPRESA';
+                document.getElementById('infoUsuario').textContent = datos.usuario || '-';
+                document.getElementById('infoEmail').textContent = datos.email || '-';
+                document.getElementById('infoEmpresa').textContent = datos.empresa || '-';
+                userInfo.style.display = 'block';
+            }
+
+            panelState.style.display = 'block';
+        }
+
+        // ============================================
+        // FUNCIÓN: MOSTRAR ERROR
+        // ============================================
+        function mostrarError(mensaje) {
+            loadingState.style.display = 'none';
+            panelState.style.display = 'none';
+
+            errorMessage.textContent = mensaje;
+            errorState.style.display = 'block';
+        }
+
+        // ============================================
+        // FICHA Y FORMULARIO: formulario POST autoenviado con el único campo «payload» (DP-06)
+        // ============================================
+        async function abrirProtegida(accion) {
+            if (!adaptador || !adaptador.usuarioActual()) {
+                alert('Sesión expirada');
+                volverAlLogin();
+                return;
+            }
+            try {
+                await QRLAuth.abrirPaginaProtegida(adaptador, accion);
+            } catch (error) {
+                if (error && QRLAuth.exigeCerrarSesion(error.code)) {
+                    await adaptador.cerrarSesion().catch(() => {});
+                    alert(QRLAuth.MENSAJES.sesion);
+                    volverAlLogin();
+                    return;
+                }
+                alert(error && error.code === 'auth/network-request-failed' ? QRLAuth.MENSAJES.red : QRLAuth.MENSAJES.generico);
+            }
+        }
+
+        function verFichaMedica() {
+            abrirProtegida('ver_ficha');
+        }
+
+        function actualizarFicha() {
+            abrirProtegida('formulario');
+        }
+
+        // ============================================
+        // FUNCIÓN: CERRAR SESIÓN (logout idempotente + signOut)
+        // ============================================
+        async function cerrarSesion() {
+            if (confirm('¿Está seguro que desea cerrar sesión?')) {
+                await QRLAuth.cerrarSesionCompleta(adaptador);
+                // Colegios → página de QR Life Colegios; Empresas → login, como siempre
+                if (tipoCuenta === 'COLEGIO') window.location.href = CONFIG.COLEGIOS_URL;
+                else volverAlLogin();
+            }
+        }
+
+        // ============================================
+        // FUNCIÓN: VOLVER AL LOGIN
+        // ============================================
+        function volverAlLogin() {
+            window.location.href = CONFIG.LOGIN_URL;
+        }
+
+        // ============================================
+        // INICIALIZACIÓN
+        // ============================================
+        window.addEventListener('DOMContentLoaded', async () => {
+            // Restos del ingreso anterior: no se usan ni se conservan
+            QRLAuth.limpiarClavesHeredadas();
+            try {
+                const r = await QRLAuth.iniciar();
+                if (r.pendiente) {
+                    console.warn('QR Life: configuración de Firebase pendiente (' + r.motivo + ')');
+                    mostrarError(QRLAuth.MENSAJES.pendiente);
+                    return;
+                }
+                adaptador = r;
+                const usuario = await adaptador.esperarEstado();
+                if (!usuario) {
+                    volverAlLogin();
+                    return;
+                }
+                verificarSesion();
+                // Si la sesión se cierra en otra pestaña, este panel vuelve al ingreso
+                adaptador.observar((u) => { if (!u) volverAlLogin(); });
+            } catch (error) {
+                console.error('QR Life: no se pudo cargar la autenticación');
+                mostrarError(QRLAuth.MENSAJES.servicio);
+            }
+        });
+
+        // ============================================
+        // MANEJAR VISIBILIDAD DE PÁGINA
+        // ============================================
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && adaptador && adaptador.usuarioActual() && panelState.style.display === 'block') {
+                // Re-verificar al volver a la pestaña (cada llamada pide un ID token vigente)
+                verificarSesion();
+            }
+        });
+    </script>
+</body>
+</html>
