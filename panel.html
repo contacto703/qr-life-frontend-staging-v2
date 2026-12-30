@@ -406,8 +406,14 @@
                     return;
                 }
                 verificarSesion();
-                // Si la sesión se cierra en otra pestaña, este panel vuelve al ingreso
-                adaptador.observar((u) => { if (!u) volverAlLogin(); });
+                // Si la sesión se cierra en otra pestaña, este panel cierra las fichas/formularios que abrió
+                // (PF2-T3-C, pieza B) y vuelve al ingreso
+                adaptador.observar((u) => {
+                    if (!u) {
+                        try { QRLAuth.cerrarVentanasProtegidas(); } catch (e) { /* nada */ }
+                        volverAlLogin();
+                    }
+                });
             } catch (error) {
                 console.error('QR Life: no se pudo cargar la autenticación');
                 mostrarError(QRLAuth.MENSAJES.servicio);

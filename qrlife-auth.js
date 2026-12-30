@@ -226,6 +226,30 @@
 
   var PAGINAS_PROTEGIDAS = { formulario: true, ver_ficha: true };
 
+  // PF2-T3-C (pieza B): ventanas de ficha/formulario abiertas por ESTA pestaña, para cerrarlas al cerrar sesión.
+  // Solo referencias devueltas por window.open (no se buscan ni se tocan otras ventanas).
+  var ventanasProtegidas = [];
+
+  function ventanaAbierta(v) { try { return !!v && !v.closed; } catch (e) { return false; } }
+
+  function registrarVentanaProtegida(v) {
+    ventanasProtegidas = ventanasProtegidas.filter(ventanaAbierta);
+    if (ventanaAbierta(v)) ventanasProtegidas.push(v);
+  }
+
+  /** Cierra las ventanas protegidas abiertas por esta pestaña. Nunca falla. Devuelve cuántas intentó cerrar. */
+  function cerrarVentanasProtegidas() {
+    var lista = ventanasProtegidas;
+    ventanasProtegidas = [];
+    var n = 0;
+    lista.forEach(function (v) {
+      if (!ventanaAbierta(v)) return;
+      n++;
+      try { v.close(); } catch (e) { /* nada */ }
+    });
+    return n;
+  }
+
   /**
    * Abre formulario / ver_ficha (DP-06): <form method=POST> con un ÚNICO campo «payload» = JSON {action, idToken}.
    * Para no perder la activación del usuario (bloqueo de ventanas emergentes) la ventana se abre en el clic,
@@ -240,6 +264,7 @@
     // No se anula window.opener: hacerlo puede impedir que el formulario encuentre la ventana por su nombre
     // (riesgo documentado en el informe; el destino es la página de Apps Script).
     try { ventana = raiz.open('about:blank', nombre); } catch (e) { ventana = null; }
+    if (ventana) registrarVentanaProtegida(ventana); // PF2-T3-C
     return adaptador.obtenerIdToken(false).then(function (idToken) {
       var form = doc.createElement('form');
       form.method = 'POST';
@@ -271,11 +296,22 @@
     });
   }
 
-  /** Cierre de sesión: POST idempotente «logout» (sin credenciales, no bloqueante) + signOut() + limpieza. */
+  /**
+   * Cierre de sesión (PF2-T3-C):
+   *  1. cierra YA las ventanas de ficha/formulario abiertas por esta pestaña (ocultar datos antes de cualquier red);
+   *  2. POST «logout» con el idToken actual para que el servidor cierre SOLO esta sesión (no bloqueante, tope 10 s);
+   *     si no se puede obtener el token, el POST va sin él, como antes;
+   *  3. signOut() del SDK y limpieza local, pase lo que pase en el paso 2.
+   */
   function cerrarSesionCompleta(adaptador) {
+    cerrarVentanasProtegidas();
     var temporizador = null;
+    var token = (adaptador && typeof adaptador.obtenerIdToken === 'function')
+      ? Promise.resolve().then(function () { return adaptador.obtenerIdToken(false); }).then(
+          function (t) { return typeof t === 'string' ? t : ''; }, function () { return ''; })
+      : Promise.resolve('');
     var aviso = Promise.race([
-      postJson({ action: 'logout' }),
+      token.then(function (t) { return postJson(t ? { action: 'logout', idToken: t } : { action: 'logout' }); }),
       new Promise(function (resolver) { temporizador = setTimeout(function () { resolver({ success: false, _tiempo: true }); }, 10000); })
     ]);
     return aviso.then(function () {
@@ -297,6 +333,7 @@
     llamarProtegida: llamarProtegida,
     abrirPaginaProtegida: abrirPaginaProtegida,
     cerrarSesionCompleta: cerrarSesionCompleta,
+    cerrarVentanasProtegidas: cerrarVentanasProtegidas,
     limpiarClavesHeredadas: limpiarClavesHeredadas,
     MENSAJES: MENSAJES,
     DOMINIO: DOMINIO,
